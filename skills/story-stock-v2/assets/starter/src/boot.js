@@ -17,7 +17,10 @@ const two = (n) => String(n).padStart(2, "0");
    장면은 draw 안에서 g.mark("이름", x, y)로 자리를 알려 주고, 박자는 { pin: "이름" }으로 그 자리를 고른다. */
 const HOLD = 0.3; // 박자 앞쪽 몇 할을 읽기 구간으로 쓸지(박자마다 hold로 바꿀 수 있다)
 const INK_S = 0.5; // 잉크 측정 해상도
-const PROTECT = 40; // pin 둘레에서 글이 비켜 앉는 반지름(pin의 점 · 바로 옆 라벨 자리)
+const PROTECT = 40;
+// 무대 확대: 장면은 작은 기준 무대(데스크톱 1120×720 · 모바일 350×760)에 맞춰 그리고, 큰 화면에서는 통째로 키운다.
+// 그래야 큰 모니터에서 그림 · 라벨이 작아 보이지 않는다(2026-12-08 사용자: "모션 크기가 story-stock에 비해 너무 작다").
+const STAGE = { desk: [1120, 720, 1.6], mob: [350, 760, 1.3] }; // pin 둘레에서 글이 비켜 앉는 반지름(pin의 점 · 바로 옆 라벨 자리)
 const inkCv = document.createElement("canvas");
 const inkCtx = inkCv.getContext("2d", { willReadFrequently: true });
 const GAZE = (window.__gaze = {});
@@ -70,15 +73,17 @@ function placeSay(S, bi) {
   const a = def.beats[bi].at;
   const b = def.beats[bi + 1]?.at ?? 1;
   const pEnd = Math.min(0.999, b - 0.001);
-  const W2 = Math.ceil(g.W * INK_S);
-  const H2 = Math.ceil(g.H * INK_S);
+  const SW = g.W * g.k;
+  const SH = g.H * g.k;
+  const W2 = Math.ceil(SW * INK_S);
+  const H2 = Math.ceil(SH * INK_S);
   if (inkCv.width !== W2 || inkCv.height !== H2) {
     inkCv.width = W2;
     inkCv.height = H2;
   }
   inkCtx.setTransform(1, 0, 0, 1, 0, 0);
   inkCtx.clearRect(0, 0, W2, H2);
-  inkCtx.setTransform(INK_S, 0, 0, INK_S, 0, 0);
+  inkCtx.setTransform(INK_S * g.k, 0, 0, INK_S * g.k, 0, 0);
   const og = { ...g, ctx: inkCtx, marks: {} };
   og.mark = (n, x, y) => {
     og.marks[n] = [x, y];
@@ -92,13 +97,13 @@ function placeSay(S, bi) {
   }
   const data = inkCtx.getImageData(0, 0, W2, H2).data;
   const missing = !beat.pin || !first[beat.pin];
-  const pin = missing ? [g.G.x + g.G.w * 0.5, g.G.y + g.G.h * 0.42] : first[beat.pin];
+  const pin = (missing ? [g.G.x + g.G.w * 0.5, g.G.y + g.G.h * 0.42] : first[beat.pin]).map((v) => v * g.k);
   const [px, py] = pin;
   const w = say.offsetWidth;
   const h = say.offsetHeight;
-  const safe = g.m ? { x0: 16, y0: 64, x1: g.W - 16, y1: g.H - 14 } : { x0: g.G.x, y0: 74, x1: g.W - 96, y1: g.H - 22 };
+  const safe = g.m ? { x0: 16, y0: 64, x1: SW - 16, y1: SH - 14 } : { x0: g.G.x * g.k, y0: 74, x1: SW - 96, y1: SH - 22 };
   const cands = [];
-  for (const d of [PROTECT + 4, 80, 140, 220]) {
+  for (const d of [PROTECT + 4, 80, 140, 220, 300]) {
     if (g.m) cands.push([16, py + d, d], [16, py - d - h, d]);
     else {
       const e = d * 0.72;
@@ -160,7 +165,7 @@ SCENES.forEach((def, idx) => {
   host.appendChild(sec);
   const cv = $("canvas", sec);
   const say = $(".say", sec);
-  const g = { ctx: cv.getContext("2d"), W: 1, H: 1, m: false, G: { x: 0, y: 0, w: 1, h: 1 }, t: 0, dpr: 1, marks: {} };
+  const g = { ctx: cv.getContext("2d"), W: 1, H: 1, m: false, G: { x: 0, y: 0, w: 1, h: 1 }, t: 0, dpr: 1, k: 1, marks: {} };
   g.mark = (n, x, y) => {
     g.marks[n] = [x, y];
   };
@@ -174,15 +179,18 @@ SCENES.forEach((def, idx) => {
     const dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
-    g.W = W;
-    g.H = H;
-    g.dpr = dpr;
     g.m = W < 820;
+    const [bw, bh, kmax] = g.m ? STAGE.mob : STAGE.desk;
+    g.k = clamp(Math.min(W / bw, H / bh), 1, kmax);
+    g.W = W / g.k;
+    g.H = H / g.k;
+    g.dpr = dpr;
     // 아래 캡션 띠가 없다. 그림이 HUD 아래 화면 전체를 쓰고, 글은 그림 위 시선 자리 옆에 앉는다.
-    if (g.m) g.G = { x: 16, y: 70, w: W - 32, h: H - 70 - 28 };
+    const k = g.k;
+    if (g.m) g.G = { x: 16 / k, y: 70 / k, w: g.W - 32 / k, h: g.H - (70 + 28) / k };
     else {
       const gut = Math.max(24, Math.min(80, W * 0.05));
-      g.G = { x: gut, y: 92, w: W - gut - 120, h: H - 92 - 44 };
+      g.G = { x: gut / k, y: 92 / k, w: g.W - (gut + 120) / k, h: g.H - (92 + 44) / k };
     }
     beatNow = -1;
   };
@@ -216,7 +224,7 @@ SCENES.forEach((def, idx) => {
       }
       g.t = Engine.reduce ? 0 : Engine.t;
       const c = g.ctx;
-      c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
+      c.setTransform(g.dpr * g.k, 0, 0, g.dpr * g.k, 0, 0);
       c.clearRect(0, 0, g.W, g.H);
       // 장면 사이: 나가는 그림은 무대가 밀려 올라가기 시작하면 빠르게 사라지고, 들어오는 그림은 무대가 거의 다 들어온 뒤 켜진다.
       const fade = Engine.reduce ? 1 : clamp((sc.enter - 0.5) / 0.45) * (1 - clamp(sc.exit * 2.5));
@@ -224,6 +232,8 @@ SCENES.forEach((def, idx) => {
       def.draw(g, pe, bi);
       c.globalAlpha = 1;
       // 시선 자리: 읽는 동안 pin 둘레만 밝히고, 글과 pin을 가는 선으로 잇는다. 그림이 움직이기 시작하면 걷힌다.
+      // 시선 표시(빛 · 고리 · 이음선)는 화면 좌표로 그린다.
+      c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
       const P = S.place;
       const spot = Engine.reduce ? 0.55 : 1 - E.out(clamp(k / 0.35));
       if (P && spot > 0.01) {
@@ -237,7 +247,7 @@ SCENES.forEach((def, idx) => {
         c.save();
         c.globalAlpha = spot * fade;
         c.fillStyle = gr;
-        c.fillRect(0, 0, g.W, g.H);
+        c.fillRect(0, 0, g.W * g.k, g.H * g.k);
         const nx = clamp(px, r.x, r.x + r.w);
         const ny = clamp(py, r.y, r.y + r.h);
         const ring = 13 + (Engine.reduce ? 0 : Math.sin(g.t * 3) * 2.5);
@@ -254,8 +264,8 @@ SCENES.forEach((def, idx) => {
         D.rect(g, P.rect.x - 4, P.rect.y - 4, P.rect.w + 8, P.rect.h + 8, { stroke: "#ff2bd6", sw: 2 });
         D.dot(g, P.pin[0], P.pin[1], 5, { color: "#ff2bd6" });
       }
-      // 글: 읽는 동안 또렷하게, 그림이 움직이면 흐려져 제자리에 남는다.
-      const op = Math.round(fade * (Engine.reduce ? 1 : lerp(1, 0.45, E.out(clamp(k / 0.3)))) * 100) / 100;
+      // 글: 색을 그대로 둔다. 사람들은 글을 먼저 읽고 그림을 보니까 흐리게 할 필요가 없다(2026-12-08 사용자).
+      const op = Math.round(fade * 100) / 100;
       if (op !== opNow) {
         opNow = op;
         say.style.opacity = op;
