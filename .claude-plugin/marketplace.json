@@ -12,7 +12,7 @@
       "name": "story-stock-v2",
       "source": "./",
       "description": "Text anchored at the scene's focal point, picture holds while you read, then moves to the next focal point — one place for the eye.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "dearyour"
       },

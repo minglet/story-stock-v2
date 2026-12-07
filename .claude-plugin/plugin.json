@@ -1,6 +1,6 @@
 {
   "name": "story-stock-v2",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "story-stock with one gaze point: plain-Korean scroll stories (one full-bleed Canvas 2D scene per claim) where each sentence sits right next to the part of the picture it talks about, and the picture holds still while you read — for stock reports and hard technical concepts (single HTML).",
   "author": {
     "name": "dearyour",
