@@ -1,0 +1,4 @@
+interface:
+  display_name: "story-stock-v2"
+  short_description: "주식 보고서 · 어려운 개념을 장면마다 화면 전체 모션그래픽으로, 글은 그 그림 바로 옆에 붙여 눈이 한 곳만 따라가게 하는 스크롤 스토리"
+  default_prompt: "$story-stock-v2를 사용해 이 자료를 한국어 쉬운 말 스크롤 스토리 HTML로 만들어줘. 장면마다 화면 전체 모션그래픽, 박자마다 볼 자리(pin) 옆에 한 문장. 번역체 · AI 말투 없이 자연스러운 해요체로 쓰고, GAZE=1 check.mjs로 1440 · 1280 · 390 · 동작 줄이기에서 시선 경고 0을 확인해줘."

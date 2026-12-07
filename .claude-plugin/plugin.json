@@ -1,0 +1,23 @@
+{
+  "name": "story-stock-v2",
+  "version": "0.1.0",
+  "description": "story-stock with one gaze point: plain-Korean scroll stories (one full-bleed Canvas 2D scene per claim) where each sentence sits right next to the part of the picture it talks about, and the picture holds still while you read — for stock reports and hard technical concepts (single HTML).",
+  "author": {
+    "name": "dearyour",
+    "url": "https://github.com/dearyour"
+  },
+  "homepage": "https://github.com/dearyour/story-stock-v2",
+  "repository": "https://github.com/dearyour/story-stock-v2",
+  "license": "MIT",
+  "keywords": [
+    "skill",
+    "html",
+    "scroll",
+    "storytelling",
+    "stocks",
+    "tradingagents",
+    "motion",
+    "canvas",
+    "korean"
+  ]
+}

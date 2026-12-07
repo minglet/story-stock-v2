@@ -1,0 +1,32 @@
+{
+  "name": "story-stock-v2",
+  "owner": {
+    "name": "dearyour",
+    "url": "https://github.com/dearyour"
+  },
+  "metadata": {
+    "description": "story-stock-v2 — motion-graphic scroll stories where text sits next to the picture it explains"
+  },
+  "plugins": [
+    {
+      "name": "story-stock-v2",
+      "source": "./",
+      "description": "Text anchored at the scene's focal point, picture holds while you read, then moves to the next focal point — one place for the eye.",
+      "version": "0.1.0",
+      "author": {
+        "name": "dearyour"
+      },
+      "homepage": "https://github.com/dearyour/story-stock-v2",
+      "repository": "https://github.com/dearyour/story-stock-v2",
+      "license": "MIT",
+      "category": "design",
+      "keywords": [
+        "skill",
+        "html",
+        "scroll",
+        "stocks",
+        "motion"
+      ]
+    }
+  ]
+}
