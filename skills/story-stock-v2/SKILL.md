@@ -52,7 +52,7 @@ v1(`story-stock`)처럼 주장 하나를 **화면 전체 모션그래픽 한 장
 5. **검사.**
    - 보고서면 `node verify-quotes.mjs` · `node verify-numbers.mjs`가 둘 다 통과해야 해요.
    - 말투 grep 세 줄이 0이어야 해요.
-6. **빌드 · 게시.** `node build.mjs`로 `dist/index.html`(CSS · JS 내장 단일 HTML)을 만들어요. `--publish=<경로.html>`로 정적 폴더에 복사해요.
+6. **빌드 · 게시.** `node build.mjs`로 `dist/<작업 폴더 이름>.html`(CSS · JS 내장 단일 HTML)을 만들어요. 파일 이름이 작업 폴더 이름을 따라가요. 예전처럼 `index.html`이 필요하면 `--out=dist/index.html`을 줘요. `--publish=<경로.html>`로 정적 폴더에 복사해요.
 7. **브라우저 검증.** `GAZE=1 node check.mjs <url> <out> 1440 900 "s-open:0.05,0.6;…"`.
    - 크기: 1440×900 · 1280×720 · 390×844, 그리고 `REDUCE=1`.
    - 박자마다 **읽기 구간(박자 시작 직후)과 보기 구간 끝** 두 곳을 찍어요.

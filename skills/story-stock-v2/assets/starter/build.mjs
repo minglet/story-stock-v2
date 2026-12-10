@@ -1,5 +1,5 @@
 // Assemble src/ into one self-contained HTML page.
-//   node build.mjs                          → dist/index.html (every chapter in page.html)
+//   node build.mjs                          → dist/<folder-name>.html (every chapter in page.html)
 //   node build.mjs --only=ch-hero,ch-end    → only those chapters (their sections stay, others drop)
 //   node build.mjs --out=dist/hero.html     → custom output path (relative to this folder)
 //   node build.mjs --publish=<path.html>    → also copy the result there (any static folder of any site)
@@ -9,7 +9,7 @@
 // Optional src/claims.js · src/report.js (data), src/app.js (scene runtime) + src/scenes.js (scene({...}) calls)
 // and src/app.css. Loaded in that order after data.js and before the chapters; boot.js comes last.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -56,7 +56,7 @@ const js = `(() => {\n"use strict";\n${parts.map(([name, src]) => `/* ── ${n
 if (/<\/script/i.test(js)) throw new Error("script contains </script>");
 if (/<\/style/i.test(css)) throw new Error("css contains </style>");
 const html = page.replace("/*__CSS__*/", () => css).replace("/*__JS__*/", () => js);
-const out = resolve(dir, arg("out") || "dist/index.html");
+const out = resolve(dir, arg("out") || `dist/${basename(dir)}.html`);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
 console.log(`${out} · ${(html.length / 1024).toFixed(1)} KB · chapters: ${chapters.join(", ") || "none"}`);
